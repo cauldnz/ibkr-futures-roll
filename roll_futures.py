@@ -331,7 +331,8 @@ def main():
                 say(f"{sym}: only {len(rungs)} later months listed, ladder needs {n_rungs}; skipping")
                 continue
             sign = 1 if qty > 0 else -1
-            held_by = {r[0].conId: r[1] for r in rows}
+            # IBKR reports positions as floats (3.0); ladder arithmetic is in whole contracts.
+            held_by = {r[0].conId: int(round(r[1])) for r in rows}
             if any(h * sign < 0 for h in held_by.values()):
                 say(f"{sym}: ladder holds both long and short months; not handled, skipping")
                 continue
@@ -341,8 +342,9 @@ def main():
                 say(f"{sym}: also holding {', '.join(f'{r[0].localSymbol} {r[1]:+g}' for r in beyond)} "
                     f"outside the {n_rungs}-month ladder - left alone")
             cur = [abs(held_by.get(cd.contract.conId, 0)) for cd in rungs]
-            moves = ladder_moves(abs(qty), cur)
-            tgt = ladder_targets(abs(qty) + sum(cur), n_rungs)
+            front_n = abs(int(round(qty)))
+            moves = ladder_moves(front_n, cur)
+            tgt = ladder_targets(front_n + sum(cur), n_rungs)
             say(f"{sym}: ladder {n_rungs} months, target "
                 + ", ".join(f"{cd.contract.localSymbol} {sign * t:+d}" for cd, t in zip(rungs, tgt)))
             for src, dst, k in moves:

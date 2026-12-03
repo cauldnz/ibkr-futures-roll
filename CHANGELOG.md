@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1 - 2026-12-03
+- Fix: ladders crashed on real IBKR positions, which arrive as floats (3.0); ladder arithmetic now uses whole contracts. Tests now use float positions like IBKR.
+
 ## 0.2.0 - 2026-11-20
 - Ladders: `ladder_months = N` keeps a position spread equally over the next N listed months. The front month rolls into a new back month with one spread order when that keeps the months within one contract of each other; otherwise extra spreads even them out. The total position is never changed.
 - The dry run's "after" line tracks several spreads into and out of the same month.
